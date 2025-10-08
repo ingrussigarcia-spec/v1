@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Experiencia Empresarial - Candidatos Presidencia 2026</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            padding: 20px;
+            color: #334155;
+        }
+        .container { max-width: 1200px; margin: 0 auto; }
+        .header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        h1 { color: #1e293b; font-size: 2.5em; margin-bottom: 10px; }
+        h2 { color: #475569; font-size: 1.5em; margin-bottom: 10px; }
+        .subtitle { color: #64748b; font-style: italic; }
+        
+        .selector {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .selector h3 { margin-bottom: 20px; color: #334155; }
+        .buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 10px;
+        }
+        .btn {
+            padding: 12px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            background: #f1f5f9;
+            color: #64748b;
+        }
+        .btn.active {
+            transform: scale(1.05);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.15);
+        }
+        
+        .chart-container {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        canvas { max-width: 100%; margin: 20px auto; display: block; }
+        
+        table {
+            width: 100%;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        th, td { padding: 15px; text-align: left; }
+        th {
+            background: #1e293b;
+            color: white;
+            font-weight: 600;
+        }
+        tr:nth-child(even) { background: #f8fafc; }
+        tr:hover { background: #f1f5f9; }
+        .color-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+            margin-right: 8px;
+        }
+        
+        .profiles {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+        .profile {
+            border-left: 4px solid;
+            padding: 15px;
+            margin: 10px 0;
+            background: #f8fafc;
+        }
+        .profile h4 { margin-bottom: 8px; color: #1e293b; }
+        .profile p { color: #64748b; font-size: 0.95em; line-height: 1.6; }
+        .profile strong { color: #1e293b; }
+        
+        .methodology {
+            background: #1e293b;
+            color: white;
+            padding: 30px;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .methodology h3 { margin-bottom: 15px; }
+        .methodology ul { margin-left: 20px; margin-top: 15px; }
+        .methodology li { margin: 10px 0; color: #cbd5e1; }
+        .methodology strong { color: white; }
+        .note { font-size: 0.85em; color: #94a3b8; margin-top: 15px; font-style: italic; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Experiencia Empresarial</h1>
+            <h2>Candidatos Presidencia Colombia 2026</h2>
+            <p class="subtitle">Análisis basado en: Creación de empresas (35%), Creación de productos (35%), Creación de riqueza (30%)</p>
+        </div>
+
+        <div class="selector">
+            <h3>Seleccione candidatos para comparar (mínimo 1):</h3>
+            <div class="buttons" id="buttons"></div>
+        </div>
+
+        <div class="chart-container">
+            <canvas id="radarChart" width="650" height="750"></canvas>
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Candidato</th>
+                    <th style="text-align: center;">Creación Empresa</th>
+                    <th style="text-align: center;">Creación Producto</th>
+                    <th style="text-align: center;">Patrimonio</th>
+                    <th style="text-align: center;">Act. Financiera</th>
+                    <th style="text-align: center;">Gen. Capital</th>
+                    <th style="text-align: center;">Total</th>
+                </tr>
+            </thead>
+            <tbody id="tableBody"></tbody>
+        </table>
+
+        <div class="profiles">
+            <h3 style="margin-bottom: 20px;">Perfil Empresarial de Candidatos Seleccionados</h3>
+            <div id="profiles"></div>
+        </div>
+
+        <div class="methodology">
+            <h3>Metodología de Evaluación</h3>
+            <p>La calificación (0-10) de los 13 candidatos presidenciales se basó en investigación exhaustiva de su trayectoria empresarial:</p>
+            <ul>
+                <li><strong>Creación de Empresa (35%):</strong> Número y relevancia de empresas creadas o fundadas</li>
+                <li><strong>Creación de Producto (35%):</strong> Innovación y desarrollo de productos/servicios nuevos</li>
+                <li><strong>Creación de Riqueza (30%):</strong> Dividido en:
+                    <ul style="margin-top: 8px;">
+                        <li>Patrimonio (10%): Nivel de patrimonio acumulado</li>
+                        <li>Actividad Financiera (10%): Diversificación y gestión financiera</li>
+                        <li>Generación de Capital (10%): Inversiones y capitalización</li>
+                    </ul>
+                </li>
+            </ul>
+            <p class="note">Nota: Varios candidatos tienen perfil político/académico sin experiencia empresarial significativa, lo que se refleja en calificaciones bajas.</p>
+            <p class="note">Fuente: Investigación basada en hojas de vida, Wikipedia, medios de comunicación y registros públicos. Octubre 2025.</p>
+        </div>
+    </div>
+
+    <script>
+        const candidatos = {
+            'Abelardo de la Espriella': {
+                creacion_empresa: 10,
+                creacion_producto: 10,
+                patrimonio: 10,
+                act_financiera: 10,
+                gen_capital: 10,
+                total: 10.00,
+                color: '#10b981',
+                perfil: 'Empresario Consolidado',
+                descripcion: '<strong>Empresas:</strong> 6 empresas activas - De La Espriella Lawyers (facturación $23.000M+ COP, activos $33.000M+), Ron Defensor y Vino Fratellone, De La Espriella Style (ropa masculina lujo), Restaurante Místico (Cartagena), De la Espriella Investment (Miami), De la Espriella Collection (inmobiliaria). <strong>Productos:</strong> Ron Defensor (licor premium), Vino Fratellone (Toscana), Colección "Sempre Avanti", Álbum musical "Navegante", Libros (Almas Asesinas + derecho penal). <strong>Patrimonio:</strong> ~$10 millones USD. Diversificación en 6+ sectores (legal, licores, moda, gastronomía, inmobiliario, medios).'
+            },
+            'María Fernanda Cabal': {
+                creacion_empresa: 6,
+                creacion_producto: 4,
+                patrimonio: 6,
+                act_financiera: 6,
+                gen_capital: 6,
+                total: 5.30,
+                color: '#f59e0b',
+                perfil: 'Empresaria en Desarrollo',
+                descripcion: '<strong>Empresas:</strong> Student Travel Center (fundada 2003, agencia viajes estudiantiles). Presidenta Fundagán. <strong>Productos:</strong> Servicios de viajes estudiantiles y programas internacionales. Programa "Una Vaca por la Paz" (benefició 1.700+ familias). <strong>Patrimonio:</strong> Líquido $2.374M COP (2018), bienes $2.621M COP, empresa familiar $5.044M COP (2024). Inversiones en sector educativo, servicios financieros e inmobiliario.'
+            },
+            'Roy Barreras': {
+                creacion_empresa: 6,
+                creacion_producto: 2,
+                patrimonio: 6,
+                act_financiera: 4,
+                gen_capital: 2,
+                total: 4.00,
+                color: '#fb923c',
+                perfil: 'Emprendedor Inicial',
+                descripcion: '<strong>Empresas:</strong> Barreras Medicina Alternativa (IPS Cali, 79% propiedad). <strong>Productos:</strong> Servicios de medicina alternativa, Libro "Roy, de abajo hacia arriba" (2017, Editorial Planeta). <strong>Patrimonio:</strong> Líquido $4.570M COP (2018), bienes $5.020M, ingresos $694M (2018). Perfil principalmente político con emprendimiento en salud.'
+            },
+            'Daniel Quintero': {
+                creacion_empresa: 4,
+                creacion_producto: 0,
+                patrimonio: 4,
+                act_financiera: 4,
+                gen_capital: 2,
+                total: 2.40,
+                color: '#2563eb',
+                perfil: 'Experiencia Mínima',
+                descripcion: '<strong>Empresas:</strong> Intrasoft Limitada (2005, software, capital inicial $10M COP), Fundación Piensa Verde (2012-2018, liquidada), empresas relacionadas (ONE Future SAS). Programas gubernamentales digitales (Computadores Futuro, Valle del Software). <strong>Productos:</strong> Sin registro de creación de productos propios. <strong>Patrimonio:</strong> Casa $3.000M, lote Llanogrande. Sin registro significativo de inversiones.'
+            },
+            'Miguel Uribe Londoño': {
+                creacion_empresa: 2,
+                creacion_producto: 0,
+                patrimonio: 10,
+                act_financiera: 2,
+                gen_capital: 0,
+                total: 1.90,
+                color: '#16a34a',
+                perfil: 'Experiencia Mínima (Herencia)',
+                descripcion: '<strong>Empresas:</strong> Constituyó 15 empresas en un solo día (mismo objeto social, siendo funcionario público). <strong>Productos:</strong> Sin registro de creación de productos. <strong>Patrimonio:</strong> Alto por herencia familiar. Puntaje basado principalmente en patrimonio heredado, sin evidencia significativa de creación empresarial propia.'
+            },
+            'Mauricio Cárdenas': {
+                creacion_empresa: 0,
+                creacion_producto: 0,
+                patrimonio: 6,
+                act_financiera: 4,
+                gen_capital: 2,
+                total: 1.20,
+                color: '#9333ea',
+                perfil: 'Experiencia Mínima',
+                descripcion: '<strong>Empresas:</strong> Sin registro de empresas creadas. <strong>Productos:</strong> Sin registro de productos. <strong>Patrimonio:</strong> Líquido $2.000M COP (2016), patrimonio bruto $3.700M, ingresos $607M (2016). Fuentes: salarios públicos, académicos, honorarios juntas directivas. Perfil principalmente académico y de política pública (Fedesarrollo, exministro).'
+            },
+            'Sergio Fajardo': {
+                creacion_empresa: 0,
+                creacion_producto: 0,
+                patrimonio: 6,
+                act_financiera: 2,
+                gen_capital: 0,
+                total: 0.80,
+                color: '#0891b2',
+                perfil: 'Sin Experiencia Empresarial',
+                descripcion: '<strong>Empresas:</strong> Sin registro de empresas. <strong>Productos:</strong> Libro "El Poder de la Decencia" (2017). <strong>Patrimonio:</strong> Basado en salarios académicos (profesor U. Andes, U. Nacional, Tec Monterrey). Sin inversiones registradas. Perfil académico y político sin experiencia empresarial.'
+            },
+            'Juan Carlos Pinzón': {
+                creacion_empresa: 0,
+                creacion_producto: 0,
+                patrimonio: 2,
+                act_financiera: 4,
+                gen_capital: 0,
+                total: 0.60,
+                color: '#ca8a04',
+                perfil: 'Sin Experiencia Empresarial',
+                descripcion: '<strong>Empresas:</strong> Sin registro de empresas creadas. <strong>Productos:</strong> Sin registro de productos. <strong>Patrimonio:</strong> Basado en salarios sector público (ministro, embajador) y sector privado (Citigroup, Banco Mundial). Profesor visitante Princeton, asesorías. Perfil más de gestión pública que empresarial.'
+            },
+            'Iván Cepeda': {
+                creacion_empresa: 0,
+                creacion_producto: 0,
+                patrimonio: 4,
+                act_financiera: 2,
+                gen_capital: 0,
+                total: 0.60,
+                color: '#84cc16',
+                perfil: 'Sin Experiencia Empresarial',
+                descripcion: '<strong>Empresas:</strong> Sin registro de empresas. <strong>Productos:</strong> Libro "El Patrón" sobre Víctor Carranza (2012, con Javier Giraldo, Random House). <strong>Patrimonio:</strong> Basado en salarios como congresista (representante y senador). Sin inversiones registradas. Perfil político y de activismo.'
+            },
+            'Vicky Dávila': {
+                creacion_empresa: 0,
+                creacion_producto: 0,
+                patrimonio: 2,
+                act_financiera: 2,
+                gen_capital: 0,
+                total: 0.40,
+                color: '#db2777',
+                perfil: 'Sin Experiencia Empresarial',
+                descripcion: '<strong>Empresas:</strong> Sin registro de empresas creadas. <strong>Productos:</strong> Sin registro de productos. <strong>Patrimonio:</strong> Basado en salarios como periodista y directora de medios (Semana). Sin inversiones registradas. Perfil mediático sin experiencia empresarial.'
+            },
+            'Claudia López': {
+                creacion_empresa: 0,
+                creacion_producto: 0,
+                patrimonio: 2,
+                act_financiera: 2,
+                gen_capital: 0,
+                total: 0.40,
+                color: '#ea580c',
+                perfil: 'Sin Experiencia Empresarial',
+                descripcion: '<strong>Empresas:</strong> Sin registro de empresas. <strong>Productos:</strong> Sin registro de productos. <strong>Patrimonio:</strong> Basado en salarios como funcionaria pública y consultora ONU. Sin inversiones registradas. Perfil político sin experiencia empresarial.'
+            },
+            'David Luna': {
+                creacion_empresa: 0,
+                creacion_producto: 0,
+                patrimonio: 2,
+                act_financiera: 2,
+                gen_capital: 0,
+                total: 0.40,
+                color: '#dc2626',
+                perfil: 'Sin Experiencia Empresarial',
+                descripcion: '<strong>Empresas:</strong> Sin registro de empresas creadas. <strong>Productos:</strong> Libros: "Más allá de los algoritmos: ética e IA en era digital", "Punto de partida", "Rompiendo límites". <strong>Patrimonio:</strong> 25+ años de salarios sector público. Sin inversiones registradas. Perfil político y académico sin experiencia empresarial.'
+            },
+            'Carolina Corcho': {
+                creacion_empresa: 0,
+                creacion_producto: 0,
+                patrimonio: 2,
+                act_financiera: 2,
+                gen_capital: 0,
+                total: 0.40,
+                color: '#ec4899',
+                perfil: 'Sin Experiencia Empresarial',
+                descripcion: '<strong>Empresas:</strong> Sin registro de empresas. <strong>Productos:</strong> Sin registro de productos. <strong>Patrimonio:</strong> Salarios sector público, consultorías OPS/ONU. Vicepresidenta Federación Médica, investigadora salud pública. Perfil médico y político sin experiencia empresarial.'
+            }
+        };
+
+        let selected = ['Abelardo de la Espriella', 'María Fernanda Cabal', 'Roy Barreras'];
+
+        function init() {
+            createButtons();
+            updateTable();
+            drawRadar();
+            updateProfiles();
+        }
+
+        function createButtons() {
+            const container = document.getElementById('buttons');
+            Object.keys(candidatos).forEach(name => {
+                const btn = document.createElement('button');
+                btn.className = 'btn' + (selected.includes(name) ? ' active' : '');
+                btn.textContent = name;
+                btn.style.backgroundColor = selected.includes(name) ? candidatos[name].color : '';
+                btn.style.color = selected.includes(name) ? 'white' : '';
+                btn.onclick = () => toggleCandidate(name);
+                container.appendChild(btn);
+            });
+        }
+
+        function toggleCandidate(name) {
+            if (selected.includes(name)) {
+                if (selected.length > 1) selected = selected.filter(n => n !== name);
+            } else {
+                selected.push(name);
+            }
+            document.getElementById('buttons').innerHTML = '';
+            createButtons();
+            drawRadar();
+            updateProfiles();
+        }
+
+        function drawRadar() {
+            const canvas = document.getElementById('radarChart');
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            const centerX = width / 2;
+            const centerY = height / 2 - 30;
+            const radius = Math.min(width, height) / 2 - 120;
+
+            ctx.clearRect(0, 0, width, height);
+
+            const metrics = ['Creación de\nEmpresa (35%)', 'Creación de\nProducto (35%)', 'Patrimonio\n(10%)', 'Act. Financiera\n(10%)', 'Gen. Capital\n(10%)'];
+            const angles = metrics.map((_, i) => (Math.PI * 2 * i) / metrics.length - Math.PI / 2);
+
+            // Círculos de fondo
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1;
+            for (let i = 1; i <= 5; i++) {
+                const r = (radius / 5) * i;
+                ctx.beginPath();
+                angles.forEach((angle, idx) => {
+                    const x = centerX + r * Math.cos(angle);
+                    const y = centerY + r * Math.sin(angle);
+                    if (idx === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                ctx.closePath();
+                ctx.stroke();
+
+                // Números de escala
+                if (i === 5) {
+                    ctx.fillStyle = '#94a3b8';
+                    ctx.font = 'bold 11px sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('10', centerX + r + 15, centerY);
+                }
+            }
+
+            // Líneas de eje
+            ctx.strokeStyle = '#94a3b8';
+            ctx.fillStyle = '#475569';
+            ctx.font = 'bold 12px sans-serif';
+            ctx.textAlign = 'center';
+            angles.forEach((angle, i) => {
+                ctx.beginPath();
+                ctx.moveTo(centerX, centerY);
+                ctx.lineTo(centerX + radius * Math.cos(angle), centerY + radius * Math.sin(angle));
+                ctx.stroke();
+
+                const labelX = centerX + (radius + 50) * Math.cos(angle);
+                const labelY = centerY + (radius + 50) * Math.sin(angle);
+                const lines = metrics[i].split('\n');
+                lines.forEach((line, j) => {
+                    ctx.fillText(line, labelX, labelY + j * 14 - (lines.length - 1) * 7);
+                });
+            });
+
+            // Polígonos de datos
+            const keys = ['creacion_empresa', 'creacion_producto', 'patrimonio', 'act_financiera', 'gen_capital'];
+            selected.forEach(name => {
+                const data = candidatos[name];
+                const color = data.color;
+                
+                ctx.strokeStyle = color;
+                ctx.fillStyle = color + '30';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                
+                angles.forEach((angle, i) => {
+                    const value = data[keys[i]] || 0;
+                    const r = (radius / 10) * value;
+                    const x = centerX + r * Math.cos(angle);
+                    const y = centerY + r * Math.sin(angle);
+                    if (i === 0) ctx.moveTo(x, y);
+                    else ctx.lineTo(x, y);
+                });
+                
+                ctx.closePath();
+                ctx.fill();
+                ctx.stroke();
+
+                // Puntos en vértices
+                angles.forEach((angle, i) => {
+                    const value = data[keys[i]] || 0;
+                    const r = (radius / 10) * value;
+                    const x = centerX + r * Math.cos(angle);
+                    const y = centerY + r * Math.sin(angle);
+                    
+                    ctx.fillStyle = color;
+                    ctx.beginPath();
+                    ctx.arc(x, y, 4, 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            });
+
+            // Leyenda
+            ctx.font = '13px sans-serif';
+            ctx.textAlign = 'left';
+            
+            // Calcular cuántas columnas necesitamos
+            const itemsPerColumn = Math.ceil(selected.length / 2);
+            const legendStartY = height - (Math.min(itemsPerColumn, selected.length) * 22 + 40);
+            
+            let legendY = legendStartY;
+            let legendX = 20;
+            
+            selected.forEach((name, index) => {
+                if (index === itemsPerColumn) {
+                    legendX = width / 2 + 20;
+                    legendY = legendStartY;
+                }
+                
+                ctx.fillStyle = candidatos[name].color;
+                ctx.fillRect(legendX, legendY, 15, 15);
+                ctx.fillStyle = '#1e293b';
+                ctx.fillText(name + ' (' + candidatos[name].total.toFixed(2) + '/10)', legendX + 25, legendY + 12);
+                legendY += 22;
+            });
+        }
+
+        function updateTable() {
+            const tbody = document.getElementById('tableBody');
+            const sorted = Object.entries(candidatos)
+                .map(([name, data]) => ({ name, ...data }))
+                .sort((a, b) => b.total - a.total);
+
+            sorted.forEach(cand => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td><span class="color-dot" style="background:${cand.color}"></span><strong>${cand.name}</strong></td>
+                    <td style="text-align:center">${cand.creacion_empresa}/10</td>
+                    <td style="text-align:center">${cand.creacion_producto}/10</td>
+                    <td style="text-align:center">${cand.patrimonio}/10</td>
+                    <td style="text-align:center">${cand.act_financiera}/10</td>
+                    <td style="text-align:center">${cand.gen_capital}/10</td>
+                    <td style="text-align:center"><strong>${cand.total.toFixed(2)}/10</strong></td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        function updateProfiles() {
+            const container = document.getElementById('profiles');
+            container.innerHTML = '';
+            selected.forEach(name => {
+                const data = candidatos[name];
+                const div = document.createElement('div');
+                div.className = 'profile';
+                div.style.borderColor = data.color;
+                div.innerHTML = `<h4>${name} - ${data.perfil} (${data.total.toFixed(2)}/10)</h4><p>${data.descripcion}</p>`;
+                container.appendChild(div);
+            });
+        }
+
+        init();
+    </script>
+</body>
+</html>
